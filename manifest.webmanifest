@@ -1,0 +1,9 @@
+{
+  "name": "Dayflow — Tasks & Shopping",
+  "short_name": "Dayflow",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f5fa",
+  "theme_color": "#5d5fef",
+  "description": "A calm daily planner and shopping list."
+}

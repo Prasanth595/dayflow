@@ -1,0 +1,70 @@
+name: Build mobile apps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dayflow-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  ios:
+    name: iOS archive
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap add ios
+      - run: npx cap sync ios
+      - name: Build unsigned iOS archive
+        working-directory: ios/App
+        run: >-
+          xcodebuild archive
+          -workspace App.xcworkspace
+          -scheme App
+          -configuration Release
+          -sdk iphoneos
+          -archivePath "$PWD/build/Dayflow.xcarchive"
+          CODE_SIGNING_ALLOWED=NO
+      - name: Upload iOS archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: dayflow-ios-archive
+          path: ios/App/build/Dayflow.xcarchive
+          if-no-files-found: error
+          retention-days: 30
